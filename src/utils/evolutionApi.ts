@@ -542,6 +542,34 @@ export class EvolutionApi {
   }
 
   /**
+   * Find messages by filter criteria
+   * @param instanceName Name of the Evolution API instance
+   * @param params Search parameters including optional filters and pagination
+   * @returns Messages matching the criteria
+   */
+  public async findMessages(
+    instanceName: string,
+    params?: FindMessagesParams
+  ): Promise<FindMessagesResponse> {
+    try {
+      const response = await this.axiosInstance.post(
+        `/chat/findMessages/${instanceName}`,
+        params || {}
+      );
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        throw new Error(
+          `Error finding messages: ${
+            error.response?.data?.message || error.message
+          }`
+        );
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Send a poll message to a WhatsApp number
    * @param instanceName Name of the Evolution API instance
    * @param params Poll parameters including number, name, selectableCount, and values
@@ -1430,6 +1458,32 @@ export interface FindContactsResponse {
     isWAContact: boolean;
     isMyContact: boolean;
   }[];
+}
+
+export interface FindMessagesParams {
+  where?: {
+    key?: {
+      id?: string;
+      remoteJid?: string;
+      fromMe?: boolean;
+    };
+    messageTimestamp?: {
+      gte?: number;
+      lte?: number;
+    };
+  };
+  page?: number;
+  offset?: number;
+}
+
+export interface FindMessagesResponse {
+  messages?: {
+    total?: number;
+    pages?: number;
+    currentPage?: number;
+    records?: Record<string, unknown>[];
+  };
+  [key: string]: unknown;
 }
 
 // Create singleton instance
